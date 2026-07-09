@@ -4,14 +4,13 @@ spec   := rpm/$(name).spec
 date   := $(shell date +"%a %b %d %Y")
 rpmdir := $(shell pwd)
 
-# COPR runs the srpm stage as a different uid than the one that cloned the repo,
-# so git 2.35+ rejects it ("detected dubious ownership") and every $(shell git
-# ...) below returns EMPTY -> srctree collapses to just .git -> the tarball drops
-# GNUmakefile/etc -> %build dies at 'make dist_bins'. Trust the checkout via env
-# (no global config write, applies to every git call in this Makefile).
-export GIT_CONFIG_COUNT  := 1
-export GIT_CONFIG_KEY_0   := safe.directory
-export GIT_CONFIG_VALUE_0 := *
+# COPR's make_srpm mock chroot is minimal and ships WITHOUT git. Every
+# $(shell git ...) below then fails with "command not found" -> returns EMPTY
+# -> srctree collapses to just .git -> the tarball drops GNUmakefile/etc ->
+# %build dies at 'make dist_bins'. Ensure git exists at PARSE time, before the
+# := assignments expand (installing it inside a recipe is too late). No-op
+# wherever git is already present, e.g. local builds.
+_ensure_git := $(shell command -v git >/dev/null 2>&1 || dnf -y install git-core >/dev/null 2>&1 || yum -y install git-core >/dev/null 2>&1)
 
 git_hash    := $(shell git rev-parse --short=8 HEAD)
 major_num   := 4
