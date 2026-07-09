@@ -4,6 +4,15 @@ spec   := rpm/$(name).spec
 date   := $(shell date +"%a %b %d %Y")
 rpmdir := $(shell pwd)
 
+# COPR runs the srpm stage as a different uid than the one that cloned the repo,
+# so git 2.35+ rejects it ("detected dubious ownership") and every $(shell git
+# ...) below returns EMPTY -> srctree collapses to just .git -> the tarball drops
+# GNUmakefile/etc -> %build dies at 'make dist_bins'. Trust the checkout via env
+# (no global config write, applies to every git call in this Makefile).
+export GIT_CONFIG_COUNT  := 1
+export GIT_CONFIG_KEY_0   := safe.directory
+export GIT_CONFIG_VALUE_0 := *
+
 git_hash    := $(shell git rev-parse --short=8 HEAD)
 major_num   := 4
 minor_num   := 1
