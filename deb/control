@@ -7,7 +7,7 @@ Standards-Version: 3.9.5
 Homepage: https://www.github.com/raitechnology/raikv
 
 Package: h3
-Architecture: amd64
+Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends}
 Description: Library for geo spatual indexing
  Uber's hexigonal geo indexing.
